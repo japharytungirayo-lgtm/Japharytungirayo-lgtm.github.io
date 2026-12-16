@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Animation Studio - GitHub App</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --panel-2: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #22c55e;
+      --danger: #ef4444;
+      --border: #475569;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 1.25rem;
+      color: var(--accent);
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    button, select, input {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 0.9rem;
+    }
+
+    button {
+      cursor: pointer;
+      font-weight: 600;
+      transition: transform 0.08s ease, opacity 0.15s ease, background 0.15s ease;
+    }
+
+    button:hover {
+      opacity: 0.92;
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #082f49;
+      border: none;
+    }
+
+    .btn-success {
+      background: var(--accent-2);
+      color: #052e16;
+      border: none;
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      color: #fff;
+      border: none;
+    }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: 1fr 320px;
+      gap: 16px;
+      padding: 16px;
+      flex: 1;
+    }
+
+    @media (max-width: 900px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .stage-container {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .stage-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .stage {
+      position: relative;
+      width: 100%;
+      height: 400px;
+      background-color: #090d16;
+      background-image:
+        linear-gradient(to right, rgba(148, 163, 184, 0.08) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(148, 163, 184, 0.08) 1px, transparent 1px);
+      background-size: 24px 24px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    #actor {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 80px;
+      height: 80px;
+      margin-left: -40px;
+      margin-top: -40px;
+      background: #38bdf8;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      color: #082f49;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
+      user-select: none;
+    }
+
+    .inspector {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .inspector h2 {
+      margin: 0;
+      font-size: 1.05rem;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
+    }
+
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .control-group label {
+      font-size: 0.85rem;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .control-group input[type="range"] {
+      padding: 0;
+      accent-color: var(--accent);
+    }
+
+    .control-group input[type="color"] {
+      width: 100%;
+      height: 38px;
+      padding: 2px;
+      cursor: pointer;
+    }
+
+    .timeline-box {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin: 0 16px 16px;
+      padding: 16px;
+    }
+
+    .timeline-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .frames-list {
+      display: flex;
+      gap: 10px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+    }
+
+    .frame-card {
+      min-width: 130px;
+      background: var(--panel-2);
+      border: 2px solid transparent;
+      border-radius: 10px;
+      padding: 10px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .frame-card.active {
+      border-color: var(--accent);
+      background: #1e3a5f;
+    }
+
+    .frame-title {
+      font-weight: 700;
+      font-size: 0.9rem;
+      margin-bottom: 4px;
+    }
+
+    .frame-meta {
+      font-size: 0.75rem;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+
+    textarea {
+      width: 100%;
+      height: 90px;
+      margin-top: 10px;
+      background: #090d16;
+      color: #e2e8f0;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.8rem;
+      resize: vertical;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>🎬 Animation Studio</h1>
+    <div class="header-actions">
+      <button id="playBtn" class="btn-success">▶ Play</button>
+      <button id="pauseBtn">⏸ Pause</button>
+      <button id="resetBtn">↺ Reset</button>
+      <label style="display:flex;align-items:center;gap:6px;font-size:0.85rem;">
+        <input type="checkbox" id="loopCheck" checked /> Loop
+      </label>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <section class="stage-container">
+      <div class="stage-toolbar">
+        <div>
+          <strong>Stage</strong> — <span id="statusText" style="color:var(--muted);font-size:0.85rem;">Frame 1 imechaguliwa</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <label for="shapeSelect" style="font-size:0.85rem;color:var(--muted);">Umbo:</label>
+          <select id="shapeSelect">
+            <option value="rounded">Mraba mviringo</option>
+            <option value="circle">Duara</option>
+            <option value="square">Mraba mkali</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="stage" id="stage">
+        <div id="actor">APP</div>
+      </div>
+    </section>
+
+    <aside class="inspector">
+      <h2>Mipangilio ya Frame</h2>
+
+      <div class="control-group">
+        <label>Nafasi X (px) <span id="xVal">0</span></label>
+        <input type="range" id="xInput" min="-180" max="180" value="0" />
+      </div>
+
+      <div class="control-group">
+        <label>Nafasi Y (px) <span id="yVal">0</span></label>
+        <input type="range" id="yInput" min="-140" max="140" value="0" />
+      </div>
+
+      <div class="control-group">
+        <label>Ukubwa (Scale) <span id="scaleVal">1.0</span></label>
+        <input type="range" id="scaleInput" min="0.4" max="2.2" step="0.1" value="1" />
+      </div>
+
+      <div class="control-group">
+        <label>Mzunguko (deg) <span id="rotVal">0°</span></label>
+        <input type="range" id="rotInput" min="-180" max="180" value="0" />
+      </div>
+
+      <div class="control-group">
+        <label>Muda wa mpito (ms) <span id="durVal">600ms</span></label>
+        <input type="range" id="durInput" min="150" max="2000" step="50" value="600" />
+      </div>
+
+      <div class="control-group">
+        <label>Rangi ya umbo</label>
+        <input type="color" id="colorInput" value="#38bdf8" />
+      </div>
+
+      <button id="deleteFrameBtn" class="btn-danger">🗑 Futa Frame Hii</button>
+    </aside>
+  </main>
+
+  <section class="timeline-box">
+    <div class="timeline-header">
+      <strong>Timeline (Frames)</strong>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button id="addFrameBtn" class="btn-primary">+ Ongeza Frame</button>
+        <button id="exportBtn">📤 Export JSON</button>
+        <button id="importBtn">📥 Import JSON</button>
+      </div>
+    </div>
+
+    <div class="frames-list" id="framesList"></div>
+    <textarea id="jsonBox" placeholder="JSON ya animation itaonekana hapa ukibofya Export JSON, au bandika JSON hapa ukibofya Import JSON..."></textarea>
+  </section>
+
+  <script>
+    let frames = [
+      { x: -110, y: 0, scale: 1, rotate: 0, duration: 600, color: "#38bdf8" },
+      { x: 0, y: -70, scale: 1.3, rotate: 90, duration: 600, color: "#22c55e" },
+      { x: 110, y: 0, scale: 1, rotate: 180, duration: 600, color: "#f59e0b" }
+    ];
+
+    let activeIndex = 0;
+    let isPlaying = false;
+    let playTimer = null;
+
+    const actor = document.getElementById("actor");
+    const framesList = document.getElementById("framesList");
+    const statusText = document.getElementById("statusText");
+    const jsonBox = document.getElementById("jsonBox");
+
+    const xInput = document.getElementById("xInput");
+    const yInput = document.getElementById("yInput");
+    const scaleInput = document.getElementById("scaleInput");
+    const rotInput = document.getElementById("rotInput");
+    const durInput = document.getElementById("durInput");
+    const colorInput = document.getElementById("colorInput");
+    const shapeSelect = document.getElementById("shapeSelect");
+    const loopCheck = document.getElementById("loopCheck");
+
+    function applyFrameStyle(frame, durationMs = 0) {
+      actor.style.transition = durationMs > 0
+        ? `transform ${durationMs}ms ease-in-out, background-color ${durationMs}ms ease-in-out`
+        : "none";
+      actor.style.transform = `translate(${frame.x}px, ${frame.y}px) scale(${frame.scale}) rotate(${frame.rotate}deg)`;
+      actor.style.backgroundColor = frame.color;
+    }
+
+    function applyShape() {
+      const val = shapeSelect.value;
+      if (val === "circle") actor.style.borderRadius = "50%";
+      else if (val === "square") actor.style.borderRadius = "4px";
+      else actor.style.borderRadius = "16px";
+    }
+
+    function syncControlsFromActiveFrame() {
+      const f = frames[activeIndex];
+      xInput.value = f.x;
+      yInput.value = f.y;
+      scaleInput.value = f.scale;
+      rotInput.value = f.rotate;
+      durInput.value = f.duration;
+      colorInput.value = f.color;
+
+      document.getElementById("xVal").textContent = f.x;
+      document.getElementById("yVal").textContent = f.y;
+      document.getElementById("scaleVal").textContent = Number(f.scale).toFixed(1);
+      document.getElementById("rotVal").textContent = `${f.rotate}°`;
+      document.getElementById("durVal").textContent = `${f.duration}ms`;
+
+      statusText.textContent = `Frame ${activeIndex + 1} kati ya ${frames.length} imechaguliwa`;
+      applyFrameStyle(f, 0);
+    }
+
+    function renderFrames() {
+      framesList.innerHTML = "";
+      frames.forEach((f, idx) => {
+        const card = document.createElement("div");
+        card.className = `frame-card ${idx === activeIndex ? "active" : ""}`;
+        card.innerHTML = `
+          <div class="frame-title">Frame ${idx + 1}</div>
+          <div class="frame-meta">
+            X:${f.x} Y:${f.y}<br/>
+            S:${f.scale} R:${f.rotate}°<br/>
+            ${f.duration}ms
+          </div>
+        `;
+        card.addEventListener("click", () => {
+          stopPlayback();
+          activeIndex = idx;
+          syncControlsFromActiveFrame();
+          renderFrames();
+        });
+        framesList.appendChild(card);
+      });
+    }
+
+    function updateActiveFrameFromControls() {
+      const f = frames[activeIndex];
+      f.x = Number(xInput.value);
+      f.y = Number(yInput.value);
+      f.scale = Number(scaleInput.value);
+      f.rotate = Number(rotInput.value);
+      f.duration = Number(durInput.value);
+      f.color = colorInput.value;
+
+      document.getElementById("xVal").textContent = f.x;
+      document.getElementById("yVal").textContent = f.y;
+      document.getElementById("scaleVal").textContent = f.scale.toFixed(1);
+      document.getElementById("rotVal").textContent = `${f.rotate}°`;
+      document.getElementById("durVal").textContent = `${f.duration}ms`;
+
+      applyFrameStyle(f, 0);
+      renderFrames();
+    }
+
+    [xInput, yInput, scaleInput, rotInput, durInput, colorInput].forEach(el => {
+      el.addEventListener("input", updateActiveFrameFromControls);
+    });
+
+    shapeSelect.addEventListener("change", applyShape);
+
+    document.getElementById("addFrameBtn").addEventListener("click", () => {
+      stopPlayback();
+      const current = frames[activeIndex] || { x: 0, y: 0, scale: 1, rotate: 0, duration: 600, color: "#38bdf8" };
+      frames.push({ ...current });
+      activeIndex = frames.length - 1;
+      syncControlsFromActiveFrame();
+      renderFrames();
+    });
+
+    document.getElementById("deleteFrameBtn").addEventListener("click", () => {
+      stopPlayback();
+      if (frames.length <= 1) {
+        alert("Lazima ibaki angalau frame moja.");
+        return;
+      }
+      frames.splice(activeIndex, 1);
+      activeIndex = Math.max(0, activeIndex - 1);
+      syncControlsFromActiveFrame();
+      renderFrames();
+    });
+
+    function stepPlayback(stepIndex) {
+      if (!isPlaying) return;
+      activeIndex = stepIndex;
+      renderFrames();
+      const frame = frames[activeIndex];
+      applyFrameStyle(frame, frame.duration);
+
+      playTimer = setTimeout(() => {
+        if (!isPlaying) return;
+        const nextIndex = activeIndex + 1;
+        if (nextIndex < frames.length) {
+          stepPlayback(nextIndex);
+        } else if (loopCheck.checked) {
+          stepPlayback(0);
+        } else {
+          stopPlayback();
+          syncControlsFromActiveFrame();
+        }
+      }, frame.duration);
+    }
+
+    function stopPlayback() {
+      isPlaying = false;
+      clearTimeout(playTimer);
+    }
+
+    document.getElementById("playBtn").addEventListener("click", () => {
+      stopPlayback();
+      isPlaying = true;
+      const startIdx = activeIndex >= frames.length - 1 ? 0 : activeIndex;
+      applyFrameStyle(frames[startIdx], 0);
+      requestAnimationFrame(() => {
+        const nextIdx = (startIdx + 1) % frames.length;
+        stepPlayback(nextIdx);
+      });
+    });
+
+    document.getElementById("pauseBtn").addEventListener("click", () => {
+      stopPlayback();
+      syncControlsFromActiveFrame();
+    });
+
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      stopPlayback();
+      activeIndex = 0;
+      syncControlsFromActiveFrame();
+      renderFrames();
+    });
+
+    document.getElementById("exportBtn").addEventListener("click", () => {
+      jsonBox.value = JSON.stringify({ shape: shapeSelect.value, frames }, null, 2);
+    });
+
+    document.getElementById("importBtn").addEventListener("click", () => {
+      try {
+        const parsed = JSON.parse(jsonBox.value);
+        if (!Array.isArray(parsed.frames) || parsed.frames.length === 0) {
+          throw new Error("Muundo si sahihi");
+        }
+        stopPlayback();
+        frames = parsed.frames;
+        if (parsed.shape) {
+          shapeSelect.value = parsed.shape;
+          applyShape();
+        }
+        activeIndex = 0;
+        syncControlsFromActiveFrame();
+        renderFrames();
+      } catch (err) {
+        alert("Imeshindikana kusoma JSON. Hakikisha format ni sahihi.");
+      }
+    });
+
+    applyShape();
+    syncControlsFromActiveFrame();
+    renderFrames();
+  </script>
+</body>
+</html>
